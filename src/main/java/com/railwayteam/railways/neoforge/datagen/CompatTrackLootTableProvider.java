@@ -47,6 +47,10 @@ public class CompatTrackLootTableProvider implements DataProvider {
         Map.entry("twilightforest", "twilightforest")
     );
 
+    private static final java.util.List<String> MOD_ID_KEYS_BY_LENGTH = MOD_ID_MAP.keySet().stream()
+        .sorted(java.util.Comparator.comparingInt(String::length).reversed())
+        .toList();
+
     private final PackOutput output;
     private final CompletableFuture<HolderLookup.Provider> registries;
 
@@ -86,49 +90,56 @@ public class CompatTrackLootTableProvider implements DataProvider {
         try {
             String fileName = filePath.getFileName().toString();
             String nameWithoutExt = fileName.substring(0, fileName.length() - 5); // Remove .json
-            String[] parts = nameWithoutExt.substring("track_".length()).split("_");
-            
-            if (parts.length > 0) {
-                String modPrefix = parts[0];
-                String modId = MOD_ID_MAP.get(modPrefix);
-                
-                if (modId != null) {
-                    // Read the JSON
-                    String content = new String(java.nio.file.Files.readAllBytes(filePath));
-                    JsonObject json = com.google.gson.JsonParser.parseString(content).getAsJsonObject();
-                    
-                    // Check if conditions array already exists
-                    if (!json.has("conditions")) {
-                        json.add("conditions", new com.google.gson.JsonArray());
-                    }
-                    
-                    com.google.gson.JsonArray conditions = json.getAsJsonArray("conditions");
-                    
-                    // Check if mod_loaded condition already exists
-                    boolean hasModLoadedCondition = false;
-                    for (JsonElement elem : conditions) {
-                        if (elem.isJsonObject()) {
-                            JsonObject cond = elem.getAsJsonObject();
-                            if ("neoforge:mod_loaded".equals(cond.get("condition").getAsString()) 
-                                && modId.equals(cond.get("modid").getAsString())) {
-                                hasModLoadedCondition = true;
-                                break;
-                            }
-                        }
-                    }
-                    
-                    // Add the condition if it doesn't exist
-                    if (!hasModLoadedCondition) {
-                        JsonObject modLoadedCondition = new JsonObject();
-                        modLoadedCondition.addProperty("condition", "neoforge:mod_loaded");
-                        modLoadedCondition.addProperty("modid", modId);
-                        conditions.add(modLoadedCondition);
-                        
-                        // Write the modified JSON back
-                        String modifiedContent = new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(json);
-                        java.nio.file.Files.write(filePath, modifiedContent.getBytes());
+            String materialName = nameWithoutExt.substring("track_".length());
+
+            String modId = null;
+            for (String key : MOD_ID_KEYS_BY_LENGTH) {
+                if (materialName.startsWith(key + "_")) {
+                    modId = MOD_ID_MAP.get(key);
+                    break;
+                }
+            }
+
+            if (modId == null) {
+                return;
+            }
+
+            // Read the JSON
+            String content = new String(java.nio.file.Files.readAllBytes(filePath));
+            JsonObject json = com.google.gson.JsonParser.parseString(content).getAsJsonObject();
+
+            // NeoForge expects a root "neoforge:conditions" array whose entries use "type"
+            com.google.gson.JsonArray conditions;
+            if (json.has("neoforge:conditions") && json.get("neoforge:conditions").isJsonArray()) {
+                conditions = json.getAsJsonArray("neoforge:conditions");
+            } else {
+                conditions = new com.google.gson.JsonArray();
+            }
+
+            // Check if mod_loaded condition already exists
+            boolean hasModLoadedCondition = false;
+            for (JsonElement elem : conditions) {
+                if (elem.isJsonObject()) {
+                    JsonObject cond = elem.getAsJsonObject();
+                    if (cond.has("type") && "neoforge:mod_loaded".equals(cond.get("type").getAsString())
+                        && cond.has("modid") && modId.equals(cond.get("modid").getAsString())) {
+                        hasModLoadedCondition = true;
+                        break;
                     }
                 }
+            }
+
+            // Add the condition if it doesn't exist
+            if (!hasModLoadedCondition) {
+                JsonObject modLoadedCondition = new JsonObject();
+                modLoadedCondition.addProperty("type", "neoforge:mod_loaded");
+                modLoadedCondition.addProperty("modid", modId);
+                conditions.add(modLoadedCondition);
+                json.add("neoforge:conditions", conditions);
+
+                // Write the modified JSON back
+                String modifiedContent = new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(json);
+                java.nio.file.Files.write(filePath, modifiedContent.getBytes());
             }
         } catch (Exception e) {
             Railways.LOGGER.warn("Failed to process loot table file: {}", filePath, e);

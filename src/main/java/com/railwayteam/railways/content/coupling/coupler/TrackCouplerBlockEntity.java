@@ -248,7 +248,7 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
                         location.graph.removePoint(CREdgePointTypes.COUPLER, point.id);
                         Create.RAILWAYS.trains.forEach((uuid, train) -> {
                             ((IOccupiedCouplers) train).railways$getOccupiedCouplers().remove(point.id);
-                            if (uuid == point.getCurrentTrain() || train.graph == location.graph) {
+                            if (java.util.Objects.equals(uuid, point.getCurrentTrain()) || train.graph == location.graph) {
                                 train.updateSignalBlocks = true;
                             }
                         });
@@ -450,7 +450,7 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
     }
 
     private void refreshCouplerActivation(@Nullable TrackCoupler coupler, TrackTargetingBehaviour<TrackCoupler> edgePoint) {
-        if (coupler == null || edgePoint == null || level == null || level.isClientSide() || coupler.isActivated())
+        if (coupler == null || edgePoint == null || level == null || level.isClientSide())
             return;
         TrackGraphLocation location;
         try {
@@ -464,6 +464,14 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
             if (train.graph != location.graph)
                 continue;
             if (getCarriageOnPoint(train, coupler, edgePoint, true) != null || getCarriageOnPoint(train, coupler, edgePoint, false) != null) {
+                // If the coupler was bound to a different train that is no longer on this point,
+                // drop ownership so it stops re-arming itself every tick.
+                UUID previousTrainId = coupler.getCurrentTrain();
+                if (previousTrainId != null && !previousTrainId.equals(train.id)) {
+                    Train previousTrain = Create.RAILWAYS.trains.get(previousTrainId);
+                    if (previousTrain != null)
+                        ((IOccupiedCouplers) previousTrain).railways$getOccupiedCouplers().remove(coupler.getId());
+                }
                 ((IOccupiedCouplers) train).railways$getOccupiedCouplers().add(coupler.getId());
                 coupler.keepAlive(train);
                 break;

@@ -22,8 +22,19 @@ public class RailwaysSequencedAssemblyRecipeBuilder extends SequencedAssemblyRec
     @Override
     public void build(RecipeOutput consumer) {
         if (this.trackMaterial != null && !this.trackMaterial.id.getNamespace().equals(Railways.MOD_ID) && !this.trackMaterial.id.getNamespace().equals("minecraft") && !this.trackMaterial.id.getNamespace().equals("create")) {
-            consumer = consumer.withConditions(new ModLoadedCondition(this.trackMaterial.id.getNamespace()));
+            consumer = consumer.withConditions(new ModLoadedCondition(actualModId(this.trackMaterial.id.getNamespace())));
         }
         super.build(consumer);
+    }
+
+    /**
+     * The material id may use a legacy/directory prefix that differs from the mod's actual id.
+     * For example BYG tracks use the "byg" namespace but the modern mod id is "biomeswevegone".
+     */
+    private static String actualModId(String namespace) {
+        return switch (namespace) {
+            case "byg" -> "biomeswevegone";
+            default -> namespace;
+        };
     }
 }

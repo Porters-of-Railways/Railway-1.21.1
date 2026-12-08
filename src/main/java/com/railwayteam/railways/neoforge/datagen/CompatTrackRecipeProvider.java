@@ -35,12 +35,18 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 import static com.railwayteam.railways.compat.tracks.TrackCompatUtils.TRACK_COMPAT_MODS;
 
 public class CompatTrackRecipeProvider implements DataProvider {
     private static final String SLEEPERS_TAG = "create:sleepers";
+
+    // Maps the directory/mod prefix used in generated asset names to the actual mod id.
+    private static final Map<String, String> MOD_ID_MAP = Map.of(
+        "byg", "biomeswevegone"
+    );
 
     private static final List<String> MOD_IDS_BY_LENGTH = TRACK_COMPAT_MODS.stream()
         .sorted(Comparator.comparingInt(String::length).reversed())
@@ -108,7 +114,8 @@ public class CompatTrackRecipeProvider implements DataProvider {
             }
 
             JsonObject json = JsonParser.parseString(Files.readString(filePath)).getAsJsonObject();
-            ResourceLocation trueSlabId = resolveCompatSlabId(compatModId, woodName);
+            String actualModId = MOD_ID_MAP.getOrDefault(compatModId, compatModId);
+            ResourceLocation trueSlabId = resolveCompatSlabId(actualModId, woodName);
             ResourceLocation generatedTagId = ResourceLocation.fromNamespaceAndPath(Railways.MOD_ID, "compat_slabs/" + compatModId + "/" + woodName);
 
             boolean changed = false;
@@ -116,7 +123,7 @@ public class CompatTrackRecipeProvider implements DataProvider {
                 JsonArray conditions = new JsonArray();
                 JsonObject modLoadedObj = new JsonObject();
                 modLoadedObj.addProperty("type", "neoforge:mod_loaded");
-                modLoadedObj.addProperty("modid", compatModId);
+                modLoadedObj.addProperty("modid", actualModId);
                 conditions.add(modLoadedObj);
                 json.add("neoforge:conditions", conditions);
                 changed = true;
