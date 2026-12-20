@@ -164,14 +164,17 @@ public class CRBlocks {
             trackTags.add(AllTags.AllBlockTags.GIRDABLE_TRACKS.tag);
         List<TagKey<Item>> itemTags = new ArrayList<>();
         // Check explicitly for phantom variants - avoids any initialization order issues with getWide/getNarrow
-        if (material == CRTrackMaterials.PHANTOM || material == CRTrackMaterials.WIDE_GAUGE_PHANTOM || material == CRTrackMaterials.NARROW_GAUGE_PHANTOM) {
+        boolean isPhantom = material == CRTrackMaterials.PHANTOM || material == CRTrackMaterials.WIDE_GAUGE_PHANTOM || material == CRTrackMaterials.NARROW_GAUGE_PHANTOM;
+        if (isPhantom) {
             itemTags.add(CRTags.AllItemTags.PHANTOM_TRACK_REVEALING.tag);
         }
+        // Phantom tracks are hidden in-world, so they should not appear on maps either
+        MapColor mapColor = isPhantom ? MapColor.NONE : MapColor.METAL;
         //noinspection unchecked
         return REGISTRATE.block("track_" + material.resourceName(), material::createBlock)
             .initialProperties(SharedProperties::stone)
             .properties(p -> collectProperties.apply(p)
-                .mapColor(MapColor.METAL)
+                .mapColor(mapColor)
                 .strength(0.8F)
                 .sound(SoundType.METAL)
                 .noOcclusion())

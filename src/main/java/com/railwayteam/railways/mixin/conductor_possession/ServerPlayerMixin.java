@@ -69,6 +69,14 @@ public abstract class ServerPlayerMixin implements ServerPlayerPossessionAccess 
 	@Inject(method = "setCamera", at = @At("HEAD"), cancellable = true)
 	private void railways$railways$setCamera(Entity entityToSpectate, CallbackInfo ci) {
 		ServerPlayer self = (ServerPlayer)(Object) this;
+
+		// Only interfere with setCamera while actively possessing a conductor.
+		// Otherwise vanilla spectator mode must be able to target any entity,
+		// including conductors.
+		if (!ConductorPossessionController.isPossessingConductor(self)) {
+			return;
+		}
+
 		Entity currentCamera = this.getCamera();
 
 		if (entityToSpectate instanceof ConductorEntity) {

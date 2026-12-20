@@ -248,7 +248,7 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
                         location.graph.removePoint(CREdgePointTypes.COUPLER, point.id);
                         Create.RAILWAYS.trains.forEach((uuid, train) -> {
                             ((IOccupiedCouplers) train).railways$getOccupiedCouplers().remove(point.id);
-                            if (uuid == point.getCurrentTrain() || train.graph == location.graph) {
+                            if (java.util.Objects.equals(uuid, point.getCurrentTrain()) || train.graph == location.graph) {
                                 train.updateSignalBlocks = true;
                             }
                         });
@@ -450,7 +450,7 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
     }
 
     private void refreshCouplerActivation(@Nullable TrackCoupler coupler, TrackTargetingBehaviour<TrackCoupler> edgePoint) {
-        if (coupler == null || edgePoint == null || level == null || level.isClientSide() || coupler.isActivated())
+        if (coupler == null || edgePoint == null || level == null || level.isClientSide())
             return;
         TrackGraphLocation location;
         try {
@@ -460,15 +460,27 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
         }
         if (location == null || location.graph == null)
             return;
+        Train activeTrain = null;
         for (Train train : Create.RAILWAYS.trains.values()) {
             if (train.graph != location.graph)
                 continue;
             if (getCarriageOnPoint(train, coupler, edgePoint, true) != null || getCarriageOnPoint(train, coupler, edgePoint, false) != null) {
-                ((IOccupiedCouplers) train).railways$getOccupiedCouplers().add(coupler.getId());
-                coupler.keepAlive(train);
+                activeTrain = train;
                 break;
             }
         }
+        if (activeTrain == null)
+            return;
+
+        // Only the train actually on the point may keep this coupler alive.
+        // Drop any stale ownership held by other trains.
+        UUID couplerId = coupler.getId();
+        for (Train train : Create.RAILWAYS.trains.values()) {
+            if (train != activeTrain)
+                ((IOccupiedCouplers) train).railways$getOccupiedCouplers().remove(couplerId);
+        }
+        ((IOccupiedCouplers) activeTrain).railways$getOccupiedCouplers().add(couplerId);
+        coupler.keepAlive(activeTrain);
     }
 
     public OperationMode getOperationMode() {

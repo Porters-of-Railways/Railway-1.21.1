@@ -21,6 +21,7 @@ package com.railwayteam.railways.registry;
 import com.railwayteam.railways.Railways;
 import com.railwayteam.railways.content.buffer.BlockStateBlockItemGroup;
 import com.railwayteam.railways.content.conductor.ConductorCapItem;
+import com.railwayteam.railways.content.palettes.painting.PaintPitcherItem;
 import com.railwayteam.railways.multiloader.Env;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 import com.tterrag.registrate.util.entry.ItemEntry;
@@ -28,9 +29,12 @@ import com.tterrag.registrate.util.entry.ItemProviderEntry;
 import com.tterrag.registrate.util.entry.RegistryEntry;
 import it.unimi.dsi.fastutil.objects.*;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.CreativeModeTab.TabVisibility;
 import net.minecraft.world.level.block.Block;
 
@@ -173,6 +177,19 @@ public class CRCreativeModeTabs {
             simpleFactories.forEach((entry, factory) -> {
                 factories.put(entry.asItem(), factory);
             });
+
+            // Filled paint pitchers need a FillLevel component, otherwise creative-menu
+            // stacks are not component-equal to crafted pitchers and fail filter/gauge matching.
+            Function<Item, ItemStack> filledPitcherFactory = item -> {
+                ItemStack stack = new ItemStack(item);
+                CompoundTag tag = new CompoundTag();
+                tag.putInt("FillLevel", PaintPitcherItem.MAX_LEVELS);
+                stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+                return stack;
+            };
+            for (ItemEntry<? extends PaintPitcherItem> entry : CRItems.FILLED_PITCHERS) {
+                factories.put(entry.asItem(), filledPitcherFactory);
+            }
 
             return item -> {
                 Function<Item, ItemStack> factory = factories.get(item);
