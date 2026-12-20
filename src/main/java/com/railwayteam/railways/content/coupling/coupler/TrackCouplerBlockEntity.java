@@ -460,23 +460,27 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
         }
         if (location == null || location.graph == null)
             return;
+        Train activeTrain = null;
         for (Train train : Create.RAILWAYS.trains.values()) {
             if (train.graph != location.graph)
                 continue;
             if (getCarriageOnPoint(train, coupler, edgePoint, true) != null || getCarriageOnPoint(train, coupler, edgePoint, false) != null) {
-                // If the coupler was bound to a different train that is no longer on this point,
-                // drop ownership so it stops re-arming itself every tick.
-                UUID previousTrainId = coupler.getCurrentTrain();
-                if (previousTrainId != null && !previousTrainId.equals(train.id)) {
-                    Train previousTrain = Create.RAILWAYS.trains.get(previousTrainId);
-                    if (previousTrain != null)
-                        ((IOccupiedCouplers) previousTrain).railways$getOccupiedCouplers().remove(coupler.getId());
-                }
-                ((IOccupiedCouplers) train).railways$getOccupiedCouplers().add(coupler.getId());
-                coupler.keepAlive(train);
+                activeTrain = train;
                 break;
             }
         }
+        if (activeTrain == null)
+            return;
+
+        // Only the train actually on the point may keep this coupler alive.
+        // Drop any stale ownership held by other trains.
+        UUID couplerId = coupler.getId();
+        for (Train train : Create.RAILWAYS.trains.values()) {
+            if (train != activeTrain)
+                ((IOccupiedCouplers) train).railways$getOccupiedCouplers().remove(couplerId);
+        }
+        ((IOccupiedCouplers) activeTrain).railways$getOccupiedCouplers().add(couplerId);
+        coupler.keepAlive(activeTrain);
     }
 
     public OperationMode getOperationMode() {

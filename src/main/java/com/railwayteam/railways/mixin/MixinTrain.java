@@ -212,19 +212,16 @@ public abstract class MixinTrain implements IOccupiedCouplers, IIndexedSchedule,
         });
     }
     
-    @Inject(
-            method = {
-                    "lambda$backSignalListener$12", // fabric
-                    "lambda$backSignalListener$10" // forge
-            },
-            at = @At("HEAD"),
-            cancellable = true
-    )
-    private void backCouplerListener(Double distance, Pair<TrackEdgePoint, Couple<TrackNode>> couple, CallbackInfoReturnable<Boolean> cir) {
-        if (couple.getFirst() instanceof TrackCoupler coupler) {
-            railways$occupiedCouplers.add(coupler.getId());
-            cir.setReturnValue(false);
-        }
+    @Inject(method = "backSignalListener", at = @At("RETURN"), cancellable = true)
+    private void backCouplerListener(CallbackInfoReturnable<TravellingPoint.IEdgePointListener> cir) {
+        TravellingPoint.IEdgePointListener original = cir.getReturnValue();
+        cir.setReturnValue((distance, couple) -> {
+            if (couple.getFirst() instanceof TrackCoupler coupler) {
+                railways$occupiedCouplers.remove(coupler.getId());
+                return false;
+            }
+            return original.test(distance, couple);
+        });
     }
 
     @Inject(method = "collectInitiallyOccupiedSignalBlocks", at = @At(value = "INVOKE", target = "Ljava/util/Set;clear()V", ordinal = 0))
@@ -233,10 +230,7 @@ public abstract class MixinTrain implements IOccupiedCouplers, IIndexedSchedule,
     }
     
     @Inject(
-            method = {
-                    "lambda$collectInitiallyOccupiedSignalBlocks$20", // fabric
-                    "lambda$collectInitiallyOccupiedSignalBlocks$18" // forge
-            },
+            method = "lambda$collectInitiallyOccupiedSignalBlocks$26",
             at = @At("HEAD"),
             cancellable = true
     )
