@@ -8,7 +8,9 @@
 
 
 ## Description
-This repository is an unofficial port of **Create Steam 'n' Rails** for **Neoforge 1.21.1**.
+This repository is an unofficial port of **Create Steam 'n' Rails** for **Neoforge 1.21.1**. 
+
+## **Notice: This project is **no longer needed** as the official team released an official 1.21.1 version. Please use [their version](https://modrinth.com/mod/create-steam-n-rails) instead.**
 ## Downloads
 
 <div align="center">
@@ -20,14 +22,11 @@ This repository is an unofficial port of **Create Steam 'n' Rails** for **Neofor
 
 </div>
 
->[!Important]
-> **This port is a substitution for _[Create: Steam 'n' Rails](https://github.com/Layers-of-Railways/Railway)_ since the official team skipped version 1.21.1**.
-
 ### Compatibility
 This mod will only actively support the **latest version of Create** and **Minecraft 1.21.1 on Neoforge**.
 
 ### Releases
-You can download it here: [Modrinth](https://modrinth.com/mod/create-steam-n-rails-1.21.1) [CurseForge](https://curseforge.com/minecraft/mc-mods/steam-n-rails-neoforge)
+~~You can download it here: [Modrinth](https://modrinth.com/mod/create-steam-n-rails-1.21.1) [CurseForge](https://curseforge.com/minecraft/mc-mods/steam-n-rails-neoforge)~~ Please use the [**official version**](https://modrinth.com/mod/create-steam-n-rails) instead
 
 
 ## Credits
