@@ -33,6 +33,14 @@ import java.util.function.BiFunction;
 import static com.railwayteam.railways.base.datafixerapi.DataFixesInternals.BASE_SCHEMA;
 
 public class CRDataFixers {
+    /**
+     * Highest {@link Railways#DATA_FIXER_VERSION} whose registered fixers exclusively rewrite
+     * {@code References.BLOCK_STATE} entries in the {@code railways:} namespace.
+     * Update this constant (or adjust {@link com.railwayteam.railways.base.datafixerapi.DataFixesInternalsImpl})
+     * if a future schema adds fixers touching non-block-state types or other namespaces.
+     */
+    public static final int BLOCK_STATE_ONLY_MAX_VERSION = 2;
+
     private static final BiFunction<Integer, Schema, Schema> SAME = Schema::new;
     private static final BiFunction<Integer, Schema, Schema> SAME_NAMESPACED = NamespacedSchema::new;
 
