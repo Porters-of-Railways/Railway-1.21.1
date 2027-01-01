@@ -1992,7 +1992,7 @@
   "item.railways.yellow_conductor_cap": "Жёлтая фуражка машиниста",
   "item.railways.yellow_incomplete_conductor_cap": "Незаконченная жёлтая фуражка машиниста",
   "item.railways.yellow_paint_pitcher": "Баночка с жёлтой краской",
-  "itemGroup.railways": "Create: Steam 'n' Rails",
+  "itemGroup.railways": "Create: Пар и рельсы",
   "itemGroup.railways_caps": "Steam 'n' Rails: Фуражки машиниста",
   "itemGroup.railways_palettes": "Steam 'n' Rails: Строительные блоки",
   "itemGroup.railways_tracks": "Steam 'n' Rails: Железнодорожные пути",
@@ -2504,5 +2504,10 @@
   "tag.item.railways.phantom_track_revealing": "Проявители фантомных железнодорожных путей",
   "tag.item.railways.streamlined_stack": "Аэродинамичные локомотивные дымоходы",
   "tag.item.railways.woodburner_stack": "Конусообразные локомотивные дымоходы",
-  "tag.item.railways.wooden_headstocks": "Деревянные буферные брусья"
+  "tag.item.railways.wooden_headstocks": "Деревянные буферные брусья",
+  "item.railways.track_incomplete_phantom_wide": "Незавершённый широкий фантомный железнодорожный путь",
+  "block.railways.track_phantom_wide": "Широкий фантомный железнодорожный путь",
+  "railways.station.icon_type": "Иконка поезда",
+  "block.railways.track_phantom_narrow": "Узкий фантомный железнодорожный путь",
+  "item.railways.track_incomplete_phantom_narrow": "Незавершённый узкий фантомный железнодорожный путь"
 }
