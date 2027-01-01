@@ -35,6 +35,12 @@ public class MixinDataFixTypes {
         cancellable = true
     )
     private void updateDataWithFixers(DataFixer fixer, CompoundTag tag, int version, int newVersion, CallbackInfoReturnable<CompoundTag> cir) {
-        cir.setReturnValue(DataFixesInternals.get().updateWithAllFixers((DataFixTypes) (Object) this, cir.getReturnValue()));
+        CompoundTag result = cir.getReturnValue();
+        if (result != null) {
+            CompoundTag updated = DataFixesInternals.get().updateWithAllFixers((DataFixTypes) (Object) this, result);
+            if (updated != result) {
+                cir.setReturnValue(updated);
+            }
+        }
     }
 }
